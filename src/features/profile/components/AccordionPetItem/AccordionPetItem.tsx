@@ -64,13 +64,13 @@ export function AccordionPetItem({
     if (editingId === null && !draft) return;
 
     const inData: PatchedPetRequest = {
-      ...(draft?.name ? { name: draft.name.trim() } : {}),
-      ...(draft?.species ? { species: draft.species } : {}),
-      ...(draft?.birthday ? { birthday: draft.birthday } : {}),
+      ...(draft?.name !== undefined ? { name: draft.name.trim() } : {}),
+      ...(draft?.species !== undefined ? { species: draft.species } : {}),
+      ...(draft?.birthday !== undefined ? { birthday: draft.birthday } : {}),
     };
 
     updatePet(
-      { id: editingId!, inData },
+      { id: editingId as number, inData },
       {
         onSuccess: () => {
           cancelEditing();
@@ -108,7 +108,7 @@ export function AccordionPetItem({
               <Typography className="tableValue">{pet.name}</Typography>
             )}
           </Box>
-          <Divider className="divader" />
+          <Divider className="divider" />
 
           <Box className="tableInfo">
             <Typography

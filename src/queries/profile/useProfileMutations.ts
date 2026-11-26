@@ -1,6 +1,7 @@
 import { createPet, deletePet, updatePet } from "@/features/profile/api/petApi";
 import type { PatchedPetRequest, PetRequest } from "@/types/api";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import toast from "react-hot-toast";
 
 export function useCreatePet() {
   const queryClient = useQueryClient();
@@ -9,6 +10,10 @@ export function useCreatePet() {
     mutationFn: ({ inData }: { inData: PetRequest }) => createPet(inData),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["pets"] });
+      toast.success("Тварину додано");
+    },
+    onError: () => {
+      toast.error("Не вдалося додати тварину");
     },
   });
 
@@ -23,6 +28,10 @@ export function useUpdatePet() {
       updatePet(id, inData),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["pets"] });
+      toast.success("Дані тварини оновлено");
+    },
+    onError: () => {
+      toast.error("Не вдалося оновити дані тварини");
     },
   });
 
@@ -36,6 +45,10 @@ export function useDeletePet() {
     mutationFn: ({ id }: { id: number }) => deletePet(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["pets"] });
+      toast.success("Тварину видалено");
+    },
+    onError: () => {
+      toast.error("Не вдалося видалити тварину");
     },
   });
 

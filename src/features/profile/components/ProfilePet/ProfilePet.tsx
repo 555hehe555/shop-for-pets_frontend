@@ -12,11 +12,13 @@ import {
 } from "@/queries/profile/useProfileMutations";
 import { fetchSpecies } from "@/features/catalog/api/catalogApi";
 import { AccordionPetItem } from "../AccordionPetItem/AccordionPetItem";
+import toast from "react-hot-toast";
 
 export function ProfilePet() {
   const { data: petsData } = usePets();
-  const { mutate: createPet } = useCreatePet();
-  const { mutate: deletePet } = useDeletePet();
+  const pets = petsData ?? [];
+  const { mutateAsync: createPet } = useCreatePet();
+  const { mutateAsync: deletePet } = useDeletePet();
 
   const [newPet, setNewPet] = useState<PetFormValues>({
     name: "",
@@ -33,8 +35,12 @@ export function ProfilePet() {
 
   useEffect(() => {
     async function getSpecies() {
-      const arrSpecies = await fetchSpecies();
-      setSpeciesData(arrSpecies);
+      try {
+        const arrSpecies = await fetchSpecies();
+        setSpeciesData(arrSpecies);
+      } catch {
+        setSpeciesData([]);
+      }
     }
     getSpecies();
   }, []);
@@ -47,15 +53,32 @@ export function ProfilePet() {
     setNewPet((prevPet) => ({ ...prevPet, species: speciesId }));
   }
 
-  function handleAddPet(petData: PetRequest) {
+  async function handleAddPet(petData: PetRequest) {
+    const name = petData.name.trim();
+
+    if (!name) {
+      toast.error("Вкажіть кличку тварини");
+      return;
+    }
+
+    if (!Number.isInteger(petData.species) || petData.species <= 0) {
+      toast.error("Оберіть вид тварини");
+      return;
+    }
+
     const inData: Omit<PetRequest, "id"> = {
-      name: petData.name.trim(),
+      name,
       species: petData.species,
       ...(petData.birthday ? { birthday: petData.birthday } : {}),
     };
 
-    createPet({ inData });
-    resetNewPet();
+    try {
+      await createPet({ inData });
+      resetNewPet();
+      setIsModalOpen(false);
+    } catch {
+      // error toast handled by mutation onError
+    }
   }
 
   function handlePetInputChange(event: React.ChangeEvent<HTMLInputElement>) {
@@ -81,9 +104,13 @@ export function ProfilePet() {
     }
   };
 
-  const confirmDeletePet = () => {
+  const confirmDeletePet = async () => {
     if (petToDelete !== null) {
-      deletePet({ id: petToDelete });
+      try {
+        await deletePet({ id: petToDelete });
+      } catch {
+        // error toast handled by mutation onError
+      }
     }
     closeDialog();
   };
@@ -105,8 +132,8 @@ export function ProfilePet() {
           </Button>
         </Box>
 
-        {petsData ? (
-          petsData.map((pet, index) => (
+        {pets.length > 0 ? (
+          pets.map((pet, index) => (
             <AccordionPetItem
               key={pet.id}
               pet={pet}
@@ -117,7 +144,7 @@ export function ProfilePet() {
           ))
         ) : (
           <Typography component="h3" variant="h3">
-            У вас поки нема домашніх улюбленців
+            У вас поки немає домашніх улюбленців
           </Typography>
         )}
       </Box>

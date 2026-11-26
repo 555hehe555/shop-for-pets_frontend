@@ -86,7 +86,7 @@ export const styles: Record<string, SxProps<Theme>> = {
       flex: "0 0 300px",
       fontSize: "16px",
     },
-    "& .divader": {
+    "& .divider": {
       my: 1,
     },
 

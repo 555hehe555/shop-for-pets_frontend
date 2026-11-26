@@ -121,13 +121,21 @@ export function ProductFilters({ filters, onChange }: ProductFiltersType) {
 
   useEffect(() => {
     async function getFilters() {
-      const brand = await fetchBrands();
-      const species = await fetchSpecies();
-      const category = await fetchCategories();
+      try {
+        const [brand, species, category] = await Promise.all([
+          fetchBrands(),
+          fetchSpecies(),
+          fetchCategories(),
+        ]);
 
-      setBrand(brand);
-      setSpecies(species);
-      setCategory(category);
+        setBrand(brand);
+        setSpecies(species);
+        setCategory(category);
+      } catch {
+        setBrand(null);
+        setSpecies(null);
+        setCategory(null);
+      }
     }
 
     getFilters();

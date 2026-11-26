@@ -219,8 +219,8 @@ export function ProfileUser() {
         >
           <AccordionSummary
             className="tableTitle"
-            aria-controls="personal-data-content"
-            id="personal-data-header"
+            aria-controls="favourites-content"
+            id="favourites-header"
             expandIcon={<CaretUp size={18} />}
           >
             Вподобані товари

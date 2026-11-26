@@ -39,7 +39,6 @@ export function PetModal({
     event.preventDefault();
 
     handleAddPet(newPet);
-    closeModal();
   }
 
   return (
