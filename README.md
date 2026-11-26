@@ -118,10 +118,10 @@ npm run generate:types
 
 ## Конфігурація API
 
-Базова URL бекенду задається у `src/data/user-config.json`:
+Базова URL бекенду задається змінною оточення `VITE_API_URL` (через `.env` файли):
 
-```json
-{
-  "BASE_URL": "http://localhost:8000/api"
-}
+```env
+VITE_API_URL=http://localhost:8000/api
 ```
+
+Зчитування реалізовано у `@/config/api`; якщо змінна не виставлена, додаток кидає помилку при запуску. Файл `src/data/user-config.json` залишено лише для відгуку і більше не використовується кодом.

@@ -20,6 +20,50 @@ AUDIT_REPORT
   потребує перевірки      — залежить від поведінки бекенду/середовища.
 
 ================================================================================
+СТАТУС ПІСЛЯ ПОВТОРНОГО АУДИТУ (2026-11-26)
+================================================================================
+Повторний аудит проведено самостійно: перевірено весь вихідний код src/,
+запущено tsc --noEmit (exit 0), eslint . (exit 0) та npm run build (exit 0).
+Усі попередньо виправлені пункти з розділу [ВИКОНАНО] підтверджено як актуальні.
+Нижче позначено, які проблеми виправлено під час цього аудиту (передфікс [ВИПРАВЛЕНО]),
+а які залишились (передфікс [ЗАЛИШАЄТЬся]).
+
+Виконано під час цього аудиту:
+- [ВИПРАВЛЕНО] LoginPage/RegistrationPage: history.back() без оголошення змінної
+  (ReferenceError при вході/реєстрації) → useNavigate() + navigate(-1).
+- [ВИПРАВЛЕНО] CartOverview: фіктивний toast.success("успішно оформлено замовлення")
+  замінено на чесне повідомлення; прибрано подвійний toast при видаленні з кошика;
+  mainImgResolver викликається один раз на товар (не двічі).
+- [ВИПРАВЛЕНО] ProductsList: додано стани isLoading/isError/empty через InfoState.
+- [ВИПРАВЛЕНО] ProductDetailsPage: валідація product id (NaN/<=0 → NotFoundPage);
+  isError → NotFoundPage.
+- [ВИПРАВЛЕНО] ProductDetails: додано обробку isError; прибрано вічне "Завантаження...";
+  прибрано product! non-null assertions.
+- [ВИПРАВЛЕНО] catalogApi fetchProductById: response.ok перевіряється перед response.json().
+- [ВИПРАВЛЕНО] ProfilePet: порожній стан через petsData.length (масив truthy);
+  createPet через mutateAsync+await; валідація name/species (species=0 не пропускається);
+  try/catch навколо fetchSpecies; deletePet з await.
+- [ВИПРАВЛЕНО] useProfileMutations: додано onSuccess/onError тости для create/update/delete pet.
+- [ВИПРАВЛЕНО] ProductFilters: Promise.all + try/catch для brands/species/categories.
+- [ВИПРАВЛЕНО] ProductPrice: захист Number.isFinite(discount) від "NaN₴".
+- [ВИПРАВЛЕНО] ProfileUser: дубль id="personal-data-header" прибрано.
+- [ВИПРАВЛЕНО] Header: <Link><Button/></Link> замінити на Button з onClick-навігацією.
+- [ВИПРАВЛЕНО] FavouriteButton: додано aria-label/aria-pressed.
+- [ВИПРАВЛЕНО] AccordionPetItem: draft?.species !== undefined (species=0 дозволено);
+  прибрано editingId! assertion.
+- [ВИПРАВЛЕНО] видалено src/declarations.d.ts (мертве оголошення modern-normalize).
+- [ВИПРАВЛЕНО] косметика: опечатки erorrs→errors, issu→issue, itrm→item;
+  текст toast зміни кількості ("Кількість оновлено").
+
+Проблеми, що залишились (документовано, не виправлено без backend-контракту):
+- [ЗАЛИШАЄТЬся] M-06: єдиний ApiError / узгоджена обробка помилок API.
+- [ЗАЛИШАЄТЬся] M-08: page/filters у searchParams (URL як джерело істини).
+- [ЗАЛИШАЄТЬся] M-12: checkout-функціональність (немає бекенд-ендпоінту).
+- [ЗАЛИШАЄТЬся] L-14: ErrorBoundary / таймаути запитів.
+- [ЗАЛИШАЄТЬся] M-18: автоматичні тести (немає тестового фреймворку).
+- [ЗАЛИШАЄТЬся] P-01..P-05: залежать від конфігурації бекенду/інфраструктури.
+
+================================================================================
 1. ЖУРНАЛ ДОСЛІДЖЕННЯ
 ================================================================================
 
