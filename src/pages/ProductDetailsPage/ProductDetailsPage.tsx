@@ -5,6 +5,7 @@ import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { useProductById } from "@/queries/catalog/useCatalogQueries";
 
 import { useParams } from "react-router-dom";
+import NotFoundPage from "@/pages/NotFoundPage/NotFoundPage";
 
 export default function ProductDetailsPage() {
   const { addToCartItem } = useCart();
@@ -12,9 +13,13 @@ export default function ProductDetailsPage() {
   const { id } = useParams<{ id: string }>();
   const productId = Number(id);
 
-  const { data: product } = useProductById(productId);
+  const { data: product, isError } = useProductById(productId);
 
   useDocumentTitle(product?.title ?? "Деталі товару");
+
+  if (!Number.isInteger(productId) || productId <= 0 || isError) {
+    return <NotFoundPage />;
+  }
 
   return (
     <Main>

@@ -60,12 +60,12 @@ export async function fetchProducts(
 
 export async function fetchProductById(id: number): Promise<Product> {
   const response = await fetch(`${BASE_URL}/products/${id}`);
-  const productData = await response.json();
 
   if (!response.ok) {
     throw new Error(`faill to fetch product ${id}`);
   }
 
+  const productData = await response.json();
   return productData;
 }
 

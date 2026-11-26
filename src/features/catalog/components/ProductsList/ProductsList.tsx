@@ -3,6 +3,7 @@ import { ProductCard } from "../ProductCard/ProductCard";
 import { useSearchParams } from "react-router-dom";
 import { useProducts } from "@/queries/catalog/useCatalogQueries";
 import { ProductFilters } from "../ProductFilters/ProductFilters";
+import InfoState from "@/components/InfoState/InfoState";
 import { useState, type ChangeEvent } from "react";
 import type { FilterState } from "../../api";
 import { styles } from "./ProductsList.styles";
@@ -25,12 +26,32 @@ export function ProductsList() {
     setPage(1);
   }
 
-  const { data } = useProducts({
+  const { data, isLoading, isError, error } = useProducts({
     search,
     ...filters,
     page,
     page_size: PAGE_SIZE,
   });
+
+  if (isLoading) {
+    return (
+      <Box sx={styles.container}>
+        <InfoState title="Завантаження..." message="Товари завантажуються" situation="loading" />
+      </Box>
+    );
+  }
+
+  if (isError) {
+    return (
+      <Box sx={styles.container}>
+        <InfoState
+          title="Помилка завантаження"
+          message={error?.message ?? "Не вдалося завантажити товари"}
+          situation="error"
+        />
+      </Box>
+    );
+  }
 
   const products = data?.results ?? [];
   const totalCount = data?.count ?? 0;
@@ -38,6 +59,23 @@ export function ProductsList() {
 
   function handlePages(_: ChangeEvent<unknown, Element>, value: number) {
     setPage(value);
+  }
+
+  if (products.length === 0) {
+    return (
+      <Box sx={styles.container}>
+        <Box sx={styles.filters}>
+          <ProductFilters filters={filters} onChange={handleFilters} />
+        </Box>
+        <Box sx={styles.content}>
+          <InfoState
+            title="Товари не знайдено"
+            message="Спробуйте змінити пошуковий запит або фільтри"
+            situation="notFound"
+          />
+        </Box>
+      </Box>
+    );
   }
 
   return (

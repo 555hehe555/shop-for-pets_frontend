@@ -11,12 +11,16 @@ export function ProductPrice({
   discount,
   className,
 }: ProductPriceProps) {
+  const effectiveDiscount: number = discount && Number.isFinite(discount)
+    ? discount
+    : 0;
+
   return (
     <Box className={className}>
-      {discount ? (
+      {effectiveDiscount > 0 ? (
         <>
           <Typography className="currentPrice" component="span">
-            {(price - discount).toFixed(2)}₴
+            {(price - effectiveDiscount).toFixed(2)}₴
           </Typography>
 
           <Typography className="oldPrice" component="span">

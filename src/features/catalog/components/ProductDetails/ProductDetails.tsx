@@ -14,25 +14,21 @@ interface ProductDetailsProps {
 }
 
 export function ProductDetails({ id, onAddToCartItem }: ProductDetailsProps) {
-  const { data: product, isLoading } = useProductById(id);
+  const { data: product, isLoading, isError } = useProductById(id);
 
   const [activeStep, setActiveStep] = useState(0);
   const [slideDirection, setSlideDirection] = useState<"left" | "right">(
     "right",
   );
 
-  function handleNext() {
-    setSlideDirection("right");
-    setActiveStep(
-      (prevActiveStep) => (prevActiveStep + 1) % product!.images.length,
-    );
-  }
-
-  function handlePrevious() {
-    setSlideDirection("left");
-    setActiveStep(
-      (prevActiveStep) =>
-        (prevActiveStep - 1 + product!.images.length) % product!.images.length,
+  if (isError) {
+    return (
+      <Box sx={styles.container}>
+        <Typography component="h1" variant="h2">
+          Деталі товару
+        </Typography>
+        <p>Не вдалося завантажити товар. Спробуйте пізніше.</p>
+      </Box>
     );
   }
 
@@ -44,6 +40,22 @@ export function ProductDetails({ id, onAddToCartItem }: ProductDetailsProps) {
         </Typography>
         <p>Завантаження...</p>
       </Box>
+    );
+  }
+
+  const productImages = product.images;
+
+  function handleNext() {
+    setSlideDirection("right");
+    setActiveStep((prevActiveStep) =>
+      (prevActiveStep + 1) % productImages.length,
+    );
+  }
+
+  function handlePrevious() {
+    setSlideDirection("left");
+    setActiveStep((prevActiveStep) =>
+      (prevActiveStep - 1 + productImages.length) % productImages.length,
     );
   }
 
@@ -126,7 +138,7 @@ export function ProductDetails({ id, onAddToCartItem }: ProductDetailsProps) {
             >
               {product.is_available
                 ? "Додати у кошик"
-                : "Підходьте коли появиться"}
+                : "Підходьте, коли з'явиться"}
             </Button>
 
             <FavouriteButton productId={id} />
