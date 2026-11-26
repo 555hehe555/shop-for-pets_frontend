@@ -16,7 +16,7 @@ interface LoginInterface {
 export function LoginForm({ onLoginSuccessful }: LoginInterface) {
   const fieldId = useId();
 
-  const [erorrs, setErorrs] = useState<Record<string, string>>({});
+  const [errors, setErrors] = useState<Record<string, string>>({});
   const [values, setValues] = useState({ username: "", pass: "" });
   const { authenticateUser } = useAuth();
   const [isPending, setIsPending] = useState(false);
@@ -32,17 +32,17 @@ export function LoginForm({ onLoginSuccessful }: LoginInterface) {
 
     if (!result.success) {
       const errorsForm: Record<string, string> = {};
-      result.error.issues.forEach((issu) => {
-        const path = issu.path[0];
+      result.error.issues.forEach((issue) => {
+        const path = issue.path[0];
         if (typeof path === "string" && !errorsForm[path]) {
-          errorsForm[path] = issu.message;
+          errorsForm[path] = issue.message;
         }
       });
-      setErorrs(errorsForm);
+      setErrors(errorsForm);
       return;
     }
 
-    setErorrs({});
+    setErrors({});
     setIsPending(true);
 
     try {
@@ -88,7 +88,7 @@ export function LoginForm({ onLoginSuccessful }: LoginInterface) {
             onChange={handleChange}
           />
           <Typography component="span" sx={styles.errorText}>
-            {erorrs.username}
+            {errors.username}
           </Typography>
         </Box>
 
@@ -110,7 +110,7 @@ export function LoginForm({ onLoginSuccessful }: LoginInterface) {
             onChange={handleChange}
           />
           <Typography component="span" sx={styles.errorText}>
-            {erorrs.pass}
+            {errors.pass}
           </Typography>
         </Box>
 

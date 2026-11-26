@@ -32,7 +32,7 @@ export function useChangeCartItemQuantity() {
     mutationFn: ({ product, quantity }: CartRequest) =>
       changeCartItemQuantity(product, quantity),
     onSuccess: () => {
-      toast.success("успішно забрано з корзини");
+      toast.success("Кількість оновлено");
       queryClient.invalidateQueries({ queryKey: ["cart"] });
     },
     onError: (error: Error) => {
@@ -53,7 +53,7 @@ export function useRemoveCartItem() {
       queryClient.invalidateQueries({ queryKey: ["cart"] });
     },
     onError: (error: Error) => {
-      toast.error(error.message || "Failed delete itrm from cart");
+      toast.error(error.message || "Failed delete item from cart");
     },
   });
 

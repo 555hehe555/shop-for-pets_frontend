@@ -1,4 +1,4 @@
-import type { Product } from "@/types/api/";
+import type { Product } from "@/types/api";
 import {
   Card,
   CardActionArea,
@@ -49,7 +49,7 @@ export function ProductCard({ product }: ProductProps) {
               <>
                 <Divider />
                 <Typography className="discount" component="p">
-                  Save - {discount}₴
+                  Знижка: – {discount}₴
                 </Typography>
               </>
             )}

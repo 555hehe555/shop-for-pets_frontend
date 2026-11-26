@@ -5,7 +5,7 @@ export default function Footer() {
   return (
     <Box component="footer" sx={styles.footer}>
       <Typography variant="body2" sx={styles.copyright}>
-        &copy; 3301. All rights don't reserved.
+        &copy; Shop for Pets. All rights reserved.
       </Typography>
     </Box>
   );

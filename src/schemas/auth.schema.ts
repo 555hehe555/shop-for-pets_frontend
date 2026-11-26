@@ -8,7 +8,7 @@ export const registrationSchema = z
     email: z.string().email({ message: "Invalid email address" }),
   })
   .refine((data) => data.pass1 === data.pass2, {
-    message: "Password don't match",
+    message: "Passwords don't match",
     path: ["pass2"],
   });
 

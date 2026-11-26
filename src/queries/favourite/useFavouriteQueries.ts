@@ -4,11 +4,11 @@ import {
 } from "@/features/favourite/api/favouriteApi";
 import { useQuery } from "@tanstack/react-query";
 
-export function useFavouriteItems(enable: boolean) {
+export function useFavouriteItems(isAuthenticated: boolean) {
   const query = useQuery({
     queryKey: ["favourites"],
     queryFn: fetchFavouriteItems,
-    enabled: enable,
+    enabled: isAuthenticated,
   });
 
   return query;
