@@ -49,17 +49,21 @@ export default function Header() {
           <Box sx={styles.linksContainer}>
             {!isAuthenticated && (
               <>
-                <Link to="/login">
-                  <Button size="sm" variant="primary">
-                    Login
-                  </Button>
-                </Link>
+                <Button
+                  size="sm"
+                  variant="primary"
+                  onClick={() => navigate("/login")}
+                >
+                  Login
+                </Button>
 
-                <Link to="/registration">
-                  <Button size="sm" variant="secondary">
-                    Registration
-                  </Button>
-                </Link>
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  onClick={() => navigate("/registration")}
+                >
+                  Registration
+                </Button>
               </>
             )}
           </Box>
@@ -72,7 +76,7 @@ export default function Header() {
             <Input
               type="text"
               inputSize="md"
-              placeholder="Search"
+              placeholder="Пошук"
               maxLength={100}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}

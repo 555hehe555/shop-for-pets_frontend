@@ -19,6 +19,8 @@ export function FavouriteButton({ productId }: { productId: number }) {
   return (
     <IconButton
       onClick={handleClick}
+      aria-label={isFavourite ? "Видалити з обраного" : "Додати до обраного"}
+      aria-pressed={isFavourite}
 
       sx={{
         color: isFavourite ? "accent.main" : "text.secondary",
