@@ -28,7 +28,7 @@ export function CartOverview() {
     if (idToDelete !== null) {
       try {
         await deleteCartItem(idToDelete);
-        toast.success("успішно забрано з корзини");
+        // toastแสดงться у mutation onSuccess (подвійний toast уникається)
       } catch {
         // error toast handled by mutation onError
       }
@@ -42,7 +42,7 @@ export function CartOverview() {
     return (
       <Box sx={styles.loadingContainer}>
         <Typography sx={styles.loadingText}>
-          тут буде колись крутитись нормальній спінер, але наші коти ще не
+          тут буде колись крутитися нормальний спінер, але наші коти ще не
           навчилися його робити, тому вони просто сплять і чекають поки ви
           підете, щоб вони могли спокійно спати далі
         </Typography>
@@ -64,22 +64,19 @@ export function CartOverview() {
     <>
       <Box sx={styles.cartContainer}>
         {cartItems.length > 0 ? (
-          cartItems.map((cartItem) => (
-            <Box key={cartItem.product} sx={styles.cartItem}>
-              <Box
+          cartItems.map((cartItem) => {
+            const mainImg = mainImgResolver(cartItem.product_data.images);
+            return (
+              <Box key={cartItem.product} sx={styles.cartItem}>
+                <Box
                 sx={styles.cartItemLeft}
                 onClick={() => navigate(`/product/${cartItem.product}`)}
               >
                 <Box
                   component="img"
                   sx={styles.cartItemImage}
-                  src={
-                    mainImgResolver(cartItem.product_data.images)?.image || ""
-                  }
-                  alt={
-                    mainImgResolver(cartItem.product_data.images)?.alt ||
-                    "немає опису картинки"
-                  }
+                  src={mainImg?.image || ""}
+                  alt={mainImg?.alt || "немає опису картинки"}
                 />
                 <Typography
                   variant="h6"
@@ -147,11 +144,12 @@ export function CartOverview() {
                 </Button>
               </Box>
             </Box>
-          ))
+            );
+          })
         ) : (
           <InfoState
-            title="корзина щось порожння"
-            message="тут нема нічого, тому погнав дивитись і купляти корм"
+            title="Ваш кошик порожній"
+            message="Тут ще нічого немає. Оберіть товари в каталозі, щоб розпочати покупки."
             situation="emptyCart"
           />
         )}
@@ -177,7 +175,7 @@ export function CartOverview() {
               variant="primary"
               size="md"
               onClick={() => {
-                toast.success("успішно оформлено замовлення");
+                toast("Оформлення замовлення ще не реалізовано");
               }}
             >
               Оформити замовлення
