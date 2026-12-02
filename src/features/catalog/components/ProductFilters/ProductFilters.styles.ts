@@ -54,6 +54,22 @@ export const styles: Record<string, SxProps<Theme>> = {
     color: theme.palette.tertiary.contrastText,
   }),
 
+  loadingText: (theme) => ({
+    fontSize: "0.9rem",
+    fontWeight: 500,
+    lineHeight: 1.4,
+    letterSpacing: "0.02em",
+    color: theme.palette.text.secondary,
+  }),
+
+  errorText: (theme) => ({
+    fontSize: "0.9rem",
+    fontWeight: 500,
+    lineHeight: 1.4,
+    letterSpacing: "0.02em",
+    color: theme.palette.error.main,
+  }),
+
   group: {
     px: { xs: 2, sm: 2.5 },
     py: 1.5,

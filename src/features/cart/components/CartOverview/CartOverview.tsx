@@ -25,17 +25,19 @@ export function CartOverview() {
   }
 
   async function handleDeleteItem() {
-    if (idToDelete !== null) {
-      try {
-        await deleteCartItem(idToDelete);
-        // toastแสดงться у mutation onSuccess (подвійний toast уникається)
-      } catch {
-        // error toast handled by mutation onError
-      }
+    if (idToDelete === null) {
+      return;
     }
 
-    setIsDialogOpen(false);
-    setIdToDelete(null);
+    try {
+      await deleteCartItem(idToDelete);
+      // тоститься у mutation onSuccess (подвійний toast уникається)
+    } catch {
+      // error toast handled by mutation onError
+    } finally {
+      setIsDialogOpen(false);
+      setIdToDelete(null);
+    }
   }
 
   if (loading) {
@@ -69,81 +71,81 @@ export function CartOverview() {
             return (
               <Box key={cartItem.product} sx={styles.cartItem}>
                 <Box
-                sx={styles.cartItemLeft}
-                onClick={() => navigate(`/product/${cartItem.product}`)}
-              >
-                <Box
-                  component="img"
-                  sx={styles.cartItemImage}
-                  src={mainImg?.image || ""}
-                  alt={mainImg?.alt || "немає опису картинки"}
-                />
-                <Typography
-                  variant="h6"
-                  component="h3"
-                  sx={styles.cartitemName}
+                  sx={styles.cartItemLeft}
+                  onClick={() => navigate(`/product/${cartItem.product}`)}
                 >
-                  {cartItem.product_data.title}
-                </Typography>
-              </Box>
-
-              <Box sx={styles.cartItemRight}>
-                <Box sx={styles.cartItemQuantity}>
-                  <Typography sx={styles.cartItemPrice}>
-                    {(
-                      (Number(cartItem.product_data.price) -
-                        (Number(cartItem.product_data.discount) || 0)) *
-                      (cartItem.quantity || 1)
-                    ).toFixed(2)}
-                    ₴
+                  <Box
+                    component="img"
+                    sx={styles.cartItemImage}
+                    src={mainImg?.image || ""}
+                    alt={mainImg?.alt || "немає опису картинки"}
+                  />
+                  <Typography
+                    variant="h6"
+                    component="h3"
+                    sx={styles.cartitemName}
+                  >
+                    {cartItem.product_data.title}
                   </Typography>
-                  <Box sx={styles.cartItemQuantityControls}>
-                    <Button
-                      size="xs"
-                      onClick={() => {
-                        const newQty = (cartItem?.quantity || 1) - 1;
-                        if (newQty >= 1) {
-                          changeCartItemQuantity({
-                            product: cartItem?.product,
-                            quantity: newQty,
-                          });
-                        }
-                      }}
-                    >
-                      -
-                    </Button>
-                    <Typography
-                      component="span"
-                      sx={styles.cartItemQuantityValue}
-                    >
-                      {cartItem?.quantity || 0}
-                    </Typography>
-                    <Button
-                      size="xs"
-                      onClick={() =>
-                        changeCartItemQuantity({
-                          product: cartItem?.product,
-                          quantity: (cartItem?.quantity || 0) + 1,
-                        })
-                      }
-                    >
-                      +
-                    </Button>
-                  </Box>
                 </Box>
 
-                <Button
-                  variant="danger"
-                  size="sm"
-                  onClick={() => {
-                    setIsDialogOpen(true);
-                    setIdToDelete(cartItem.product);
-                  }}
-                >
-                  <Trash size={18} />
-                </Button>
+                <Box sx={styles.cartItemRight}>
+                  <Box sx={styles.cartItemQuantity}>
+                    <Typography sx={styles.cartItemPrice}>
+                      {(
+                        (Number(cartItem.product_data.price) -
+                          (Number(cartItem.product_data.discount) || 0)) *
+                        (cartItem.quantity || 1)
+                      ).toFixed(2)}
+                      ₴
+                    </Typography>
+                    <Box sx={styles.cartItemQuantityControls}>
+                      <Button
+                        size="xs"
+                        onClick={() => {
+                          const newQty = (cartItem?.quantity || 1) - 1;
+                          if (newQty >= 1) {
+                            changeCartItemQuantity({
+                              product: cartItem?.product,
+                              quantity: newQty,
+                            });
+                          }
+                        }}
+                      >
+                        -
+                      </Button>
+                      <Typography
+                        component="span"
+                        sx={styles.cartItemQuantityValue}
+                      >
+                        {cartItem?.quantity || 0}
+                      </Typography>
+                      <Button
+                        size="xs"
+                        onClick={() =>
+                          changeCartItemQuantity({
+                            product: cartItem?.product,
+                            quantity: (cartItem?.quantity || 0) + 1,
+                          })
+                        }
+                      >
+                        +
+                      </Button>
+                    </Box>
+                  </Box>
+
+                  <Button
+                    variant="danger"
+                    size="sm"
+                    onClick={() => {
+                      setIsDialogOpen(true);
+                      setIdToDelete(cartItem.product);
+                    }}
+                  >
+                    <Trash size={18} />
+                  </Button>
+                </Box>
               </Box>
-            </Box>
             );
           })
         ) : (

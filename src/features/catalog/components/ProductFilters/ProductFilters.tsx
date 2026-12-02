@@ -19,6 +19,11 @@ import {
   fetchSpecies,
 } from "../../api/catalogApi";
 import Button from "@/ui/Button/Button";
+import {
+  useBrands,
+  useCategories,
+  useSpecies,
+} from "@/queries/catalog/useCatalogQueries";
 
 interface ProductFiltersType {
   filters: FilterState;
@@ -35,6 +40,9 @@ interface FilterGroupType {
     value: string,
   ) => void;
   filters: FilterState;
+
+  isLoading?: boolean;
+  isError?: boolean;
 }
 
 function FilterGroup({
@@ -43,11 +51,41 @@ function FilterGroup({
   filterKey,
   handleToggle,
   filters,
+  isLoading,
+  isError,
 }: FilterGroupType) {
   const [open, setOpen] = useState(true);
   const contentId = useId();
 
+  console.log("FilterGroup options:", options);
+
   const [showAll, setShowAll] = useState(false);
+
+  if (isLoading) {
+    return (
+      <Box sx={styles.group}>
+        <Typography variant="subtitle1" sx={styles.groupTitle}>
+          {title}
+        </Typography>
+        <Typography variant="body2" sx={styles.loadingText}>
+          Завантаження...
+        </Typography>
+      </Box>
+    );
+  }
+
+  if (isError) {
+    return (
+      <Box sx={styles.group}>
+        <Typography variant="subtitle1" sx={styles.groupTitle}>
+          {title}
+        </Typography>
+        <Typography variant="body2" sx={styles.errorText}>
+          Не вдалося завантажити {title.toLowerCase()}
+        </Typography>
+      </Box>
+    );
+  }
 
   if (!options || options?.length === 0) {
     return null;
@@ -114,32 +152,24 @@ function FilterGroup({
 
 export function ProductFilters({ filters, onChange }: ProductFiltersType) {
   const [open, setOpen] = useState(true);
-  const [brand, setBrand] = useState<Brand[] | null>(null);
-  const [species, setSpecies] = useState<Species[] | null>(null);
-  const [category, setCategory] = useState<Category[] | null>(null);
+
+  const {
+    data: brand,
+    isLoading: isBrandLoading,
+    isError: isBrandError,
+  } = useBrands();
+  const {
+    data: species,
+    isLoading: isSpeciesLoading,
+    isError: isSpeciesError,
+  } = useSpecies();
+  const {
+    data: category,
+    isLoading: isCategoryLoading,
+    isError: isCategoryError,
+  } = useCategories();
+
   const contentId = useId();
-
-  useEffect(() => {
-    async function getFilters() {
-      try {
-        const [brand, species, category] = await Promise.all([
-          fetchBrands(),
-          fetchSpecies(),
-          fetchCategories(),
-        ]);
-
-        setBrand(brand);
-        setSpecies(species);
-        setCategory(category);
-      } catch {
-        setBrand(null);
-        setSpecies(null);
-        setCategory(null);
-      }
-    }
-
-    getFilters();
-  }, []);
 
   function handleToggle(
     category: keyof FilterState,
@@ -179,30 +209,39 @@ export function ProductFilters({ filters, onChange }: ProductFiltersType) {
       <Collapse in={open} orientation="vertical" id={contentId}>
         <FilterGroup
           title="Бренди"
-          options={brand}
+          options={brand ?? []}
           filterKey="brands"
           handleToggle={handleToggle}
           filters={filters}
+
+          isLoading={isBrandLoading}
+          isError={isBrandError}
         />
 
         <Divider sx={styles.divider} />
 
         <FilterGroup
           title="Категорії"
-          options={category}
+          options={category ?? []}
           filterKey="categories"
           handleToggle={handleToggle}
           filters={filters}
+
+          isLoading={isCategoryLoading}
+          isError={isCategoryError}
         />
 
         <Divider sx={styles.divider} />
 
         <FilterGroup
           title="Види"
-          options={species}
+          options={species ?? []}
           filterKey="species"
           handleToggle={handleToggle}
           filters={filters}
+
+          isLoading={isSpeciesLoading}
+          isError={isSpeciesError}
         />
       </Collapse>
     </Box>
