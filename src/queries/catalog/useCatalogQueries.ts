@@ -23,6 +23,7 @@ export function useProductById(id: number) {
   const query = useQuery({
     queryKey: ["product", id],
     queryFn: () => fetchProductById(id),
+    enabled: Number.isInteger(id) && id > 0,
   });
 
   return query;

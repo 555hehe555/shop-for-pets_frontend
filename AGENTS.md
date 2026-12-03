@@ -24,7 +24,7 @@ Shop for Pets (`shop-for-pets_frontend`) is an e-commerce web application for a 
   - `schemas/`: Zod validation schemas (`auth.schema.ts`).
   - `types/`: TypeScript definitions, including OpenAPI generated contracts in `types/api/index.ts`.
   - `data/`: Static assets (images) and `user-config.json` (kept for reference; runtime `BASE_URL` is read from `VITE_API_URL` env variable via `@/config/api`).
-  - `utils/`: Helpers (`mainImgResolver`, `useDocumentTitle`).
+  - `utils/`: Helpers (`mainImgResolver`, `useDocumentTitle`, `apiError.ts`).
   - `theme.ts`: Custom Material UI theme configuration (palette, custom typography, border radii).
   - `App.tsx`: Route configuration.
 
@@ -32,6 +32,7 @@ Shop for Pets (`shop-for-pets_frontend`) is an e-commerce web application for a 
 
 - **Feature-Based Architecture**: Code is grouped into domain features inside `src/features/`.
 - **Authentication & API Interceptor**: Custom `authFetch` utility attaches Bearer JWT tokens from `localStorage`, handles `401 Unauthorized` errors, and queues requests during token refresh (`/accounts/refresh/`).
+- **API Errors**: Every API module parses responses through `parseApiResponse` from `@/utils/apiError`, which throws a typed `ApiError` (`kind`, `status`, `detail`, `code`, `fieldErrors`, `cause`). `createApiErrorFromResponse` normalizes DRF/wrapped/plain-text error bodies, and `normalizeApiError` / `getApiErrorMessage` turn any thrown value into a safe user-facing message.
 - **State Separation**: Server state, caching, and invalidations are managed via TanStack React Query. Global client state (auth state, cart item sync) is exposed via Context Providers (`AuthProvider`, `CartProvider`).
 - **Layout & Routing**: `Layout` component provides global header/footer structure with `<Outlet />` for routed page rendering. Protected routes (`/cart`, `/profile`) are guarded by `ProtectedRoute`.
 
@@ -58,7 +59,7 @@ Shop for Pets (`shop-for-pets_frontend`) is an e-commerce web application for a 
 - SCSS-to-MUI migration completed (0 `*.module.scss` files; all components use MUI `sx` + `*.styles.ts`).
 - Core e-commerce user flows are functional: catalog with search/filtering/pagination, product details, cart, JWT login with refresh-token queue, profile with pets and favourites.
 - TypeScript `strict: true` is enabled; `tsc --noEmit` and `eslint .` pass with zero errors; `npm run build` succeeds.
-- Automated testing framework is not configured (no test runner or spec files present).
+- Unit tests for API error normalization live in `src/utils/apiError.test.ts` and run with Node's built-in test runner (`npm test`, no extra dependencies).
 - `npm run dev` fails if the local backend (`http://localhost:8000`) is offline because of the prepended `generate:types` step; use `npm run dev:client` for offline development.
 
 ## AI Instructions
@@ -68,4 +69,5 @@ Shop for Pets (`shop-for-pets_frontend`) is an e-commerce web application for a 
 - Always use the `@/` path alias for imports from `src/`.
 - Do not introduce new SCSS Modules or `console.log` debug statements.
 - Preserve existing API contracts in `src/types/api/index.ts`.
+- Parse API responses with `parseApiResponse` / throw `ApiError` from `@/utils/apiError`; do not add ad-hoc `if (!response.ok) throw new Error(...)` blocks.
 - `npm run dev` requires a running backend on `localhost:8000` unless Vite is launched directly via `dev:client`.

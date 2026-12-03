@@ -1,4 +1,5 @@
 import { BASE_URL } from "@/config/api";
+import { parseApiResponse } from "@/utils/apiError";
 import type { Brand, Category, Product, Species } from "@/types/api";
 
 export type ProductFiltersParams = {
@@ -49,55 +50,54 @@ export async function fetchProducts(
 
   const response = await fetch(url);
 
-  if (!response.ok) {
-    throw new Error("faill to fetch products");
-  }
-
-  const data = await response.json();
-
-  return data;
+  return parseApiResponse<PaginatedResponse<Product>>(
+    response,
+    "Не вдалося завантажити список товарів",
+  );
 }
 
 export async function fetchProductById(id: number): Promise<Product> {
   const response = await fetch(`${BASE_URL}/products/${id}`);
 
   if (!response.ok) {
-    throw new Error(`faill to fetch product ${id}`);
+    throw new Error(`Не вдалося завантажити товар з id ${id}`);
   }
 
-  const productData = await response.json();
-  return productData;
+  return parseApiResponse<Product>(response, "Не вдалося завантажити товар");
 }
 
 export async function fetchBrands(): Promise<Brand[]> {
   const response = await fetch(`${BASE_URL}/brands/`);
-  const brandData = await response.json();
 
   if (!response.ok) {
-    throw new Error(`faill to fetch brands list`);
+    throw new Error("Не вдалося завантажити бренди");
   }
 
-  return brandData;
+  return parseApiResponse<Brand[]>(response, "Не вдалося завантажити бренди");
 }
 
 export async function fetchCategories(): Promise<Category[]> {
   const response = await fetch(`${BASE_URL}/categories/`);
-  const categoriesData = await response.json();
 
   if (!response.ok) {
-    throw new Error(`faill to fetch categories list`);
+    throw new Error("Не вдалося завантажити категорії");
   }
 
-  return categoriesData;
+  return parseApiResponse<Category[]>(
+    response,
+    "Не вдалося завантажити категорії",
+  );
 }
 
 export async function fetchSpecies(): Promise<Species[]> {
   const response = await fetch(`${BASE_URL}/species/`);
-  const speciesData = await response.json();
 
   if (!response.ok) {
-    throw new Error(`faill to fetch species list`);
+    throw new Error("Не вдалося завантажити види тварин");
   }
 
-  return speciesData;
+  return parseApiResponse<Species[]>(
+    response,
+    "Не вдалося завантажити види тварин",
+  );
 }

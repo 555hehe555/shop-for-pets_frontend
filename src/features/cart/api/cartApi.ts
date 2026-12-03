@@ -1,16 +1,12 @@
 import { BASE_URL } from "@/config/api";
 import { authFetch } from "@/features/auth/api/authFetch";
+import { parseApiResponse } from "@/utils/apiError";
 import type { Cart } from "@/types/api";
 
 export async function fetchCartItems(): Promise<Cart[]> {
   const response = await authFetch(`${BASE_URL}/cart/`);
 
-  if (!response.ok) {
-    throw new Error(`${response.status} ${response.statusText}`);
-  }
-
-  const cartItems = await response.json();
-  return cartItems;
+  return parseApiResponse<Cart[]>(response, "Не вдалося завантажити кошик");
 }
 
 export async function addCartItem(id: number): Promise<Cart> {
@@ -20,13 +16,7 @@ export async function addCartItem(id: number): Promise<Cart> {
     body: JSON.stringify({ product: id, quantity: 1 }),
   });
 
-  if (!response.ok) {
-    throw new Error(
-      `Failed to add item to cart: ${response.status} ${response.statusText}`,
-    );
-  }
-
-  return await response.json();
+  return parseApiResponse<Cart>(response, "Не вдалося додати товар у кошик");
 }
 
 export async function removeCartItem(id: number): Promise<void> {
@@ -34,11 +24,10 @@ export async function removeCartItem(id: number): Promise<void> {
     method: "DELETE",
   });
 
-  if (!response.ok) {
-    throw new Error(
-      `Failed to remove item from cart: ${response.status} ${response.statusText}`,
-    );
-  }
+  await parseApiResponse<unknown>(
+    response,
+    "Не вдалося видалити товар з кошика",
+  );
 }
 
 export async function changeCartItemQuantity(
@@ -51,11 +40,8 @@ export async function changeCartItemQuantity(
     body: JSON.stringify({ quantity }),
   });
 
-  if (!response.ok) {
-    throw new Error(
-      `Failed to update item quantity in cart: ${response.status} ${response.statusText}`,
-    );
-  }
-
-  return (await response.json()) as Cart;
+  return parseApiResponse<Cart>(
+    response,
+    "Не вдалося змінити кількість товару в кошику",
+  );
 }

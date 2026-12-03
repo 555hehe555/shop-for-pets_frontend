@@ -6,24 +6,32 @@ import { useProductById } from "@/queries/catalog/useCatalogQueries";
 
 import { useParams } from "react-router-dom";
 import NotFoundPage from "@/pages/NotFoundPage/NotFoundPage";
+import { isApiError } from "@/utils/apiError";
 
 export default function ProductDetailsPage() {
   const { addToCartItem } = useCart();
 
   const { id } = useParams<{ id: string }>();
-  const productId = Number(id);
+  const productId = id && /^\d+$/.test(id) ? Number(id) : NaN;
+  const isValidProductId = Number.isInteger(productId) && productId > 0;
 
-  const { data: product, isError } = useProductById(productId);
+  const { data: product, error } = useProductById(productId);
 
   useDocumentTitle(product?.title ?? "Деталі товару");
 
-  if (!Number.isInteger(productId) || productId <= 0 || isError) {
+  const isNotFound = isApiError(error) && error.isStatus(404);
+
+  if (!isValidProductId || isNotFound) {
     return <NotFoundPage />;
   }
 
   return (
     <Main>
-      <ProductDetails key={productId} id={productId} onAddToCartItem={addToCartItem} />
+      <ProductDetails
+        key={productId}
+        id={productId}
+        onAddToCartItem={addToCartItem}
+      />
     </Main>
   );
 }

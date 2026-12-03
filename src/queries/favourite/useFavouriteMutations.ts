@@ -2,6 +2,7 @@ import {
   addFavouriteItem,
   removeFavouriteItem,
 } from "@/features/favourite/api/favouriteApi";
+import { getApiErrorMessage } from "@/utils/apiError";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
 
@@ -16,9 +17,13 @@ export function useToggleFavourite(isFavourite: boolean) {
     },
     onError: (error: Error) => {
       if (isFavourite) {
-        toast.error(error.message || "Failed delete item from favourites");
+        toast.error(
+          getApiErrorMessage(error, "Не вдалося видалити товар з обраного"),
+        );
       } else {
-        toast.error(error.message || "Failed add item to favourites");
+        toast.error(
+          getApiErrorMessage(error, "Не вдалося додати товар до обраного"),
+        );
       }
     },
   });

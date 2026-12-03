@@ -11,22 +11,42 @@ import { styles } from "./ProductsList.styles";
 const PAGE_SIZE = 10;
 
 export function ProductsList() {
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
 
   const search = searchParams.get("search") || undefined;
+
   const [filters, setFilters] = useState<FilterState>({
-    species: [],
-    categories: [],
-    brands: [],
+    species: searchParams.getAll("species") || [],
+    categories: searchParams.getAll("categories") || [],
+    brands: searchParams.getAll("brands") || [],
   });
-  const [page, setPage] = useState(1);
+
+  const rawPage = Number(searchParams.get("page"));
+  const page = isNaN(rawPage) || rawPage < 1 ? 1 : rawPage;
 
   function handleFilters(newFilters: FilterState) {
     setFilters(newFilters);
-    setPage(1);
+
+    const newSearchParams = new URLSearchParams(searchParams);
+    newSearchParams.delete("species");
+    newSearchParams.delete("categories");
+    newSearchParams.delete("brands");
+    newSearchParams.delete("page");
+
+    if (newFilters.species.length > 0) {
+      newSearchParams.append("species", newFilters.species.join(","));
+    }
+    if (newFilters.categories.length > 0) {
+      newSearchParams.append("categories", newFilters.categories.join(","));
+    }
+    if (newFilters.brands.length > 0) {
+      newSearchParams.append("brands", newFilters.brands.join(","));
+    }
+
+    setSearchParams(newSearchParams);
   }
 
-  const { data, isLoading, isError, error } = useProducts({
+  const { data, isLoading, isError, error, refetch } = useProducts({
     search,
     ...filters,
     page,
@@ -36,7 +56,11 @@ export function ProductsList() {
   if (isLoading) {
     return (
       <Box sx={styles.container}>
-        <InfoState title="Завантаження..." message="Товари завантажуються" situation="loading" />
+        <InfoState
+          title="Завантаження..."
+          message="Товари завантажуються"
+          situation="loading"
+        />
       </Box>
     );
   }
@@ -48,6 +72,8 @@ export function ProductsList() {
           title="Помилка завантаження"
           message={error?.message ?? "Не вдалося завантажити товари"}
           situation="error"
+          error={error}
+          onRetry={() => void refetch()}
         />
       </Box>
     );
@@ -58,7 +84,14 @@ export function ProductsList() {
   const totalPages = Math.ceil(totalCount / PAGE_SIZE);
 
   function handlePages(_: ChangeEvent<unknown, Element>, value: number) {
-    setPage(value);
+    const newSearchParams = new URLSearchParams(searchParams);
+    if (value === 1) {
+      newSearchParams.delete("page");
+    } else {
+      newSearchParams.set("page", value.toString());
+    }
+
+    setSearchParams(newSearchParams);
   }
 
   if (products.length === 0) {

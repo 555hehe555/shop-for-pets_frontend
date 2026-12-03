@@ -1,4 +1,5 @@
 import { BASE_URL } from "@/config/api";
+import { parseApiResponse } from "@/utils/apiError";
 import type {
   CreateCustomUser,
   CreateCustomUserRequest,
@@ -9,7 +10,7 @@ import type {
   TokenObtainPairRequest,
 } from "@/types/api";
 import { authFetch } from "./authFetch";
-import { createAuthApiError } from "../utils/authError";
+import { translateAuthMessage } from "../utils/authError";
 
 export async function loginUser({
   username,
@@ -28,11 +29,10 @@ export async function loginUser({
     }),
   });
 
-  if (!response.ok) {
-    throw await createAuthApiError(response);
-  }
-
-  const data = await response.json();
+  const data = await parseApiResponse<TokenObtainPair>(response, {
+    fallbackMessage: "Не вдалося увійти. Перевірте логін і пароль.",
+    translateMessage: translateAuthMessage,
+  });
 
   localStorage.setItem("refresh", data.refresh);
   localStorage.setItem("access", data.access);
@@ -59,25 +59,19 @@ export async function registrateUser({
     }),
   });
 
-  if (!response.ok) {
-    throw await createAuthApiError(response);
-  }
-
-  const data = await response.json();
-
-  return data;
+  return parseApiResponse<CreateCustomUser>(response, {
+    fallbackMessage: "Не вдалося створити користувача. Спробуйте ще раз.",
+    translateMessage: translateAuthMessage,
+  });
 }
 
 export async function getMe(): Promise<GetMe> {
   const response = await authFetch(`${BASE_URL}/users/me/`);
 
-  if (!response.ok) {
-    throw new Error("error to get auntificate user");
-  }
-
-  const data = await response.json();
-
-  return data;
+  return parseApiResponse<GetMe>(
+    response,
+    "Не вдалося завантажити дані користувача",
+  );
 }
 
 export async function updateUser(
@@ -90,11 +84,8 @@ export async function updateUser(
     body: JSON.stringify(inData),
   });
 
-  if (!response.ok) {
-    throw new Error("error to patch user");
-  }
-
-  const data: GetCustomUser = await response.json();
-
-  return data;
+  return parseApiResponse<GetCustomUser>(
+    response,
+    "Не вдалося зберегти дані користувача",
+  );
 }

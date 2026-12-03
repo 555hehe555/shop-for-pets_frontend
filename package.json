@@ -11,6 +11,7 @@
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "preview": "vite preview",
+    "test": "node --test",
     "generate:types": "swagger-typescript-api generate -p http://localhost:8000/api/schema/ -o ./src/types/api -n index.ts --no-client --route-types --clean-output"
   },
   "dependencies": {

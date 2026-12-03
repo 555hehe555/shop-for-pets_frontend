@@ -1,8 +1,12 @@
-export interface AuthFieldErrors {
-  [field: string]: string[];
-}
+import {
+  ApiError,
+  getApiErrorMessage,
+  type ApiFieldErrors,
+} from "@/utils/apiError";
 
-type AuthOperation = "login" | "registration";
+export type AuthFieldErrors = ApiFieldErrors;
+
+export type AuthOperation = "login" | "registration";
 
 const FIELD_LABELS: Record<string, string> = {
   username: "Ім'я користувача",
@@ -38,87 +42,20 @@ const BACKEND_MESSAGE_TRANSLATIONS: Record<string, string> = {
     "Неправильний логін або пароль.",
 };
 
-export class AuthApiError extends Error {
-  readonly status: number;
-  readonly fieldErrors: AuthFieldErrors;
-  readonly detail?: string;
+/** Form fields for each auth operation. */
+const FORM_FIELDS: Record<AuthOperation, string[]> = {
+  login: ["username", "pass"],
+  registration: ["username", "pass1", "pass2", "email"],
+};
 
-  constructor(status: number, fieldErrors: AuthFieldErrors, detail?: string) {
-    super(detail ?? `Auth request failed with status ${status}`);
-    this.name = "AuthApiError";
-    this.status = status;
-    this.fieldErrors = fieldErrors;
-    this.detail = detail;
-  }
-}
+/** Backend field name -> form field name. */
+const FORM_FIELD_ALIASES: Record<AuthOperation, Record<string, string>> = {
+  login: { password: "pass" },
+  registration: { password: "pass1" },
+};
 
-function translateMessage(message: string): string {
+export function translateAuthMessage(message: string): string {
   return BACKEND_MESSAGE_TRANSLATIONS[message.trim()] ?? message;
-}
-
-function toMessages(value: unknown): string[] {
-  if (typeof value === "string") {
-    return [translateMessage(value)];
-  }
-
-  if (Array.isArray(value)) {
-    return value.flatMap(toMessages);
-  }
-
-  if (value && typeof value === "object") {
-    return Object.values(value).flatMap(toMessages);
-  }
-
-  return [];
-}
-
-function parseErrorPayload(payload: unknown): {
-  fieldErrors: AuthFieldErrors;
-  detail?: string;
-} {
-  if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
-    const messages = toMessages(payload);
-
-    return {
-      fieldErrors: {},
-      detail: messages.length ? messages.join(" ") : undefined,
-    };
-  }
-
-  const fieldErrors: AuthFieldErrors = {};
-  const details: string[] = [];
-
-  Object.entries(payload).forEach(([field, value]) => {
-    const messages = toMessages(value);
-
-    if (!messages.length) {
-      return;
-    }
-
-    if (field === "detail" || field === "non_field_errors") {
-      details.push(...messages);
-      return;
-    }
-
-    fieldErrors[field] = messages;
-  });
-
-  return {
-    fieldErrors,
-    detail: details.length ? details.join(" ") : undefined,
-  };
-}
-
-export async function createAuthApiError(
-  response: Response,
-): Promise<AuthApiError> {
-  try {
-    const payload = await response.json();
-    const { fieldErrors, detail } = parseErrorPayload(payload);
-    return new AuthApiError(response.status, fieldErrors, detail);
-  } catch {
-    return new AuthApiError(response.status, {}, "Failed to parse response");
-  }
 }
 
 function formatFieldErrors(fieldErrors: AuthFieldErrors): string {
@@ -131,42 +68,110 @@ function formatFieldErrors(fieldErrors: AuthFieldErrors): string {
     .join("; ");
 }
 
+function getErrorMessageForOperation(operation: AuthOperation): string {
+  return operation === "login"
+    ? "Не вдалося увійти. Спробуйте ще раз."
+    : "Не вдалося зареєструватися. Спробуйте ще раз.";
+}
+
+/** Map backend field errors onto the fields of the current auth form. */
+export function getAuthFieldErrors(
+  error: unknown,
+  operation: AuthOperation,
+): Record<string, string> {
+  if (!(error instanceof ApiError)) {
+    return {};
+  }
+
+  const allowedFields = FORM_FIELDS[operation];
+  const aliases = FORM_FIELD_ALIASES[operation];
+  const result: Record<string, string> = {};
+
+  Object.entries(error.fieldErrors).forEach(([field, messages]) => {
+    const targetField = aliases[field] ?? field;
+
+    if (!allowedFields.includes(targetField)) {
+      return;
+    }
+
+    const message = messages.map(translateAuthMessage).join(" ");
+
+    if (message) {
+      result[targetField] = message;
+    }
+  });
+
+  return result;
+}
+
+/** General, user-facing message for an auth failure. */
 export function getAuthErrorMessage(
   error: unknown,
   operation: AuthOperation,
 ): string {
-  const genericMessage =
-    operation === "login"
-      ? "Не вдалося увійти. Спробуйте ще раз."
-      : "Не вдалося зареєструватися. Спробуйте ще раз.";
+  const genericMessage = getErrorMessageForOperation(operation);
 
-  if (error instanceof AuthApiError) {
-    if (error.status === 401) {
-      return operation === "login"
-        ? "Неправильний логін або пароль. Перевірте введені дані."
-        : "Реєстрація виконана, але автоматичний вхід не вдався. Спробуйте увійти вручну.";
-    }
-
-    if (error.status === 400) {
-      const fieldErrors = formatFieldErrors(error.fieldErrors);
-
-      if (fieldErrors) {
-        return `Перевірте введені дані. ${fieldErrors}`;
-      }
-
-      if (error.detail) {
-        return `Перевірте введені дані. ${error.detail}`;
-      }
-
-      return `Перевірте введені дані та спробуйте ще раз.`;
-    }
-
-    return genericMessage;
+  if (!(error instanceof ApiError)) {
+    return getApiErrorMessage(error, genericMessage);
   }
 
-  if (error instanceof TypeError) {
-    return "Не вдалося з'єднатися із сервером. Перевірте мережеве з'єднання та спробуйте ще раз.";
+  if (error.status === 401) {
+    return operation === "login"
+      ? "Неправильний логін або пароль. Перевірте введені дані."
+      : "Реєстрація виконана, але автоматичний вхід не вдався. Спробуйте увійти вручну.";
   }
 
-  return genericMessage;
+  if (error.isStatus(400, 422)) {
+    const fieldErrors = formatFieldErrors(error.fieldErrors);
+
+    if (fieldErrors) {
+      return `Перевірте введені дані. ${fieldErrors}`;
+    }
+
+    if (error.detail) {
+      return `Перевірте введені дані. ${error.detail}`;
+    }
+
+    return "Перевірте введені дані та спробуйте ще раз.";
+  }
+
+  return error.detail ?? error.message ?? genericMessage;
+}
+
+export interface AuthFormErrors {
+  /** Per-field messages, keyed by form field name. */
+  fieldErrors: Record<string, string>;
+  /** General message not bound to a specific field. */
+  formError?: string;
+}
+
+/**
+ * Combines field-level and general errors for an auth form.
+ * When field errors exist, only the general `detail` (if any) is returned as
+ * `formError` so the same message is not duplicated.
+ */
+export function getAuthFormErrors(
+  error: unknown,
+  operation: AuthOperation,
+): AuthFormErrors {
+  if (!(error instanceof ApiError) || !error.isHttpError) {
+    return {
+      fieldErrors: {},
+      formError: getApiErrorMessage(
+        error,
+        getErrorMessageForOperation(operation),
+      ),
+    };
+  }
+
+  const fieldErrors = getAuthFieldErrors(error, operation);
+
+  if (Object.keys(fieldErrors).length === 0) {
+    return { fieldErrors, formError: getAuthErrorMessage(error, operation) };
+  }
+
+  return {
+    fieldErrors,
+    formError: error.detail ? translateAuthMessage(error.detail) : undefined,
+  };
 }

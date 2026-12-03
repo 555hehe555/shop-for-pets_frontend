@@ -6,7 +6,7 @@ import Input from "@/ui/Input/Input";
 import Button from "@/ui/Button/Button";
 import { registrationSchema } from "@/schemas";
 import { useAuth } from "../../context/AuthContext";
-import { getAuthErrorMessage } from "../../utils/authError";
+import { getAuthFormErrors } from "../../utils/authError";
 import { styles } from "./RegistrationForm.styles";
 
 interface RegistrationFormProps {
@@ -20,6 +20,7 @@ export function RegistrationForm({
   const { registerUser } = useAuth();
 
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [formError, setFormError] = useState("");
   const [values, setValues] = useState({
     username: "",
     pass1: "",
@@ -30,10 +31,12 @@ export function RegistrationForm({
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setValues((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+    setFormError("");
   };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    setFormError("");
 
     const result = registrationSchema.safeParse(values);
 
@@ -60,9 +63,20 @@ export function RegistrationForm({
       toast.success("Реєстрація успішна!", { id: "registration-success" });
       onRegistrationSuccessful();
     } catch (error) {
-      toast.error(getAuthErrorMessage(error, "registration"), {
-        id: "registration-error",
-      });
+      const { fieldErrors, formError: apiFormError } = getAuthFormErrors(
+        error,
+        "registration",
+      );
+
+      if (Object.keys(fieldErrors).length > 0) {
+        setErrors(fieldErrors);
+        setFormError(apiFormError ?? "");
+      } else {
+        toast.error(
+          apiFormError ?? "Не вдалося зареєструватися. Спробуйте ще раз.",
+          { id: "registration-error" },
+        );
+      }
     } finally {
       setIsPending(false);
     }
@@ -162,6 +176,12 @@ export function RegistrationForm({
             {errors.email}
           </Typography>
         </Box>
+
+        {formError && (
+          <Typography component="p" role="alert" sx={styles.formError}>
+            {formError}
+          </Typography>
+        )}
 
         <Button size="lg" type="submit" sx={styles.submitButton} disabled={isPending}>
           Registration

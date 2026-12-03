@@ -1,5 +1,6 @@
 import { createPet, deletePet, updatePet } from "@/features/profile/api/petApi";
 import type { PatchedPetRequest, PetRequest } from "@/types/api";
+import { getApiErrorMessage } from "@/utils/apiError";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
 
@@ -12,8 +13,8 @@ export function useCreatePet() {
       queryClient.invalidateQueries({ queryKey: ["pets"] });
       toast.success("Тварину додано");
     },
-    onError: () => {
-      toast.error("Не вдалося додати тварину");
+    onError: (error: Error) => {
+      toast.error(getApiErrorMessage(error, "Не вдалося додати тварину"));
     },
   });
 
@@ -30,8 +31,8 @@ export function useUpdatePet() {
       queryClient.invalidateQueries({ queryKey: ["pets"] });
       toast.success("Дані тварини оновлено");
     },
-    onError: () => {
-      toast.error("Не вдалося оновити дані тварини");
+    onError: (error: Error) => {
+      toast.error(getApiErrorMessage(error, "Не вдалося оновити дані тварини"));
     },
   });
 
@@ -47,8 +48,8 @@ export function useDeletePet() {
       queryClient.invalidateQueries({ queryKey: ["pets"] });
       toast.success("Тварину видалено");
     },
-    onError: () => {
-      toast.error("Не вдалося видалити тварину");
+    onError: (error: Error) => {
+      toast.error(getApiErrorMessage(error, "Не вдалося видалити тварину"));
     },
   });
 

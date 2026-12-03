@@ -12,8 +12,14 @@ import { styles } from "./CartOverview.styles";
 import { useNavigate } from "react-router-dom";
 
 export function CartOverview() {
-  const { cartItems, error, loading, changeCartItemQuantity, deleteCartItem } =
-    useCart();
+  const {
+    cartItems,
+    error,
+    loading,
+    refetch,
+    changeCartItemQuantity,
+    deleteCartItem,
+  } = useCart();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [idToDelete, setIdToDelete] = useState<number | null>(null);
 
@@ -58,6 +64,8 @@ export function CartOverview() {
         title="Помилочка..."
         message="Вибачте, але щось пішло не так, наші коти намагаються виправити ситуацію, але це може зайняти трохи часу, бо вони милинько сплять, тому трохи почекайте"
         situation="error"
+        error={error}
+        onRetry={() => void refetch()}
       />
     );
   }

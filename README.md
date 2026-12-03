@@ -96,6 +96,7 @@ npm install
 | `npm run lint:fix` | ESLint з автофіксом |
 | `npm run format` | Форматування Prettier |
 | `npm run generate:types` | Генерація TS типів з OpenAPI (потрібен запущений бекенд) |
+| `npm test` | Unit-тести для нормалізації API-помилок (Node test runner) |
 
 ## Запуск
 

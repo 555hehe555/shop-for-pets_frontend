@@ -1,16 +1,15 @@
 import { BASE_URL } from "@/config/api";
 import { authFetch } from "@/features/auth/api/authFetch";
+import { parseApiResponse } from "@/utils/apiError";
 import type { FavouriteProduct } from "@/types/api";
 
 export async function fetchFavouriteItems(): Promise<FavouriteProduct[]> {
   const response = await authFetch(`${BASE_URL}/favourites/`);
 
-  if (!response.ok) {
-    throw new Error(`${response.status} ${response.statusText}`);
-  }
-
-  const favouriteItems = await response.json();
-  return favouriteItems;
+  return parseApiResponse<FavouriteProduct[]>(
+    response,
+    "Не вдалося завантажити обрані товари",
+  );
 }
 
 export async function addFavouriteItem(id: number): Promise<void> {
@@ -20,11 +19,10 @@ export async function addFavouriteItem(id: number): Promise<void> {
     body: JSON.stringify({ product: id }),
   });
 
-  if (!response.ok) {
-    throw new Error(
-      `Failed to add item to favourites: ${response.status} ${response.statusText}`,
-    );
-  }
+  await parseApiResponse<unknown>(
+    response,
+    "Не вдалося додати товар до обраного",
+  );
 }
 
 export async function getFavouriteProductsById(
@@ -32,13 +30,10 @@ export async function getFavouriteProductsById(
 ): Promise<FavouriteProduct> {
   const response = await authFetch(`${BASE_URL}/favourites/${id}`);
 
-  if (!response.ok) {
-    throw new Error(
-      `Failed to get favourite product: ${response.status} ${response.statusText}`,
-    );
-  }
-
-  return await response.json();
+  return parseApiResponse<FavouriteProduct>(
+    response,
+    "Не вдалося завантажити обраний товар",
+  );
 }
 
 export async function removeFavouriteItem(id: number): Promise<void> {
@@ -46,9 +41,8 @@ export async function removeFavouriteItem(id: number): Promise<void> {
     method: "DELETE",
   });
 
-  if (!response.ok) {
-    throw new Error(
-      `Failed to remove item from favourites: ${response.status} ${response.statusText}`,
-    );
-  }
+  await parseApiResponse<unknown>(
+    response,
+    "Не вдалося видалити товар з обраного",
+  );
 }

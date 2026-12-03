@@ -4,6 +4,7 @@ import {
   removeCartItem,
 } from "@/features/cart/api/cartApi";
 import type { CartRequest } from "@/types/api";
+import { getApiErrorMessage } from "@/utils/apiError";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
 
@@ -18,7 +19,7 @@ export function useAddToCart() {
       queryClient.invalidateQueries({ queryKey: ["cart"] });
     },
     onError: (error: Error) => {
-      toast.error(error.message || "Failed to add item to cart");
+      toast.error(getApiErrorMessage(error, "Не вдалося додати товар у кошик"));
     },
   });
 
@@ -36,7 +37,9 @@ export function useChangeCartItemQuantity() {
       queryClient.invalidateQueries({ queryKey: ["cart"] });
     },
     onError: (error: Error) => {
-      toast.error(error.message || "Failed changing quantity item in cart");
+      toast.error(
+        getApiErrorMessage(error, "Не вдалося змінити кількість товару"),
+      );
     },
   });
 
@@ -53,7 +56,9 @@ export function useRemoveCartItem() {
       queryClient.invalidateQueries({ queryKey: ["cart"] });
     },
     onError: (error: Error) => {
-      toast.error(error.message || "Failed delete item from cart");
+      toast.error(
+        getApiErrorMessage(error, "Не вдалося видалити товар з кошика"),
+      );
     },
   });
 

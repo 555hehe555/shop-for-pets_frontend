@@ -10,9 +10,11 @@ import {
 
 interface CartContextType {
   cartItems: Array<Cart>;
-  error: string | null;
+  /** Original query error (usually `ApiError`), null when the request succeeded. */
+  error: unknown;
   loading: boolean;
   itemsCount: number;
+  refetch: () => void;
 
   addToCartItem: (id: number) => Promise<Cart>;
   changeCartItemQuantity: ({ product, quantity }: CartRequest) => Promise<Cart>;
@@ -28,13 +30,14 @@ export default function CartProvider({ children }: { children: ReactNode }) {
     data: cartItems = [],
     isLoading: loading,
     error: queryError,
+    refetch,
   } = useCartItems(isAuthenticated);
 
   const { mutateAsync: addToCartItem } = useAddToCart();
   const { mutateAsync: changeCartItemQuantity } = useChangeCartItemQuantity();
   const { mutateAsync: deleteCartItem } = useRemoveCartItem();
 
-  const error = queryError ? queryError.message : null;
+  const error = queryError ?? null;
 
   const itemsCount = cartItems.reduce(
     (sum, item) => sum + (item.quantity ?? 1),
@@ -48,6 +51,7 @@ export default function CartProvider({ children }: { children: ReactNode }) {
         error,
         loading,
         itemsCount,
+        refetch,
         addToCartItem,
         changeCartItemQuantity,
         deleteCartItem,

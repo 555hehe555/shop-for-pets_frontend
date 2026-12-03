@@ -146,3 +146,22 @@ React 19 + TypeScript 6 + Vite 8, React Router 7, TanStack React Query 5, MUI 9,
 Зміни відповідають обмеженням: немає нових залежностей, lock-файли не змінені, API-контракти не змінені, commit/push лише локально, ніякі зміни користувача не перезаписані.
 
 Очищення завершено. Дальші дії не потрібні.
+
+### Етап: централізована обробка API-помилок (завершено)
+
+Реалізовано спільний типізований механізм обробки помилок API та уніфіковано його в усіх API-модулях (пункт M-06 з аудиту).
+
+Створено:
+1. `src/utils/apiError.ts` — `ApiError` (kind: `http` | `network` | `parse` | `unexpected`, `status`, `detail`, `code`, `fieldErrors`, `cause`, методи `getFieldError`/`getFieldErrors`/`isStatus`/`hasFieldErrors`), `createApiErrorFromResponse`, `parseApiResponse`, `normalizeApiError`, `getApiErrorMessage`, `getApiFieldErrors`, `isApiError`. Тіло відповіді читається рівно один раз (`response.text()` + `JSON.parse`), HTTP status зберігається навіть для порожнього/не-JSON/malformed body. Підтримуються формати: `detail`/`message`/`error`/`error_description`/`non_field_errors`, DRF field errors, вкладені `errors`/`field_errors`/`fields`/`violations`, масиви `{field, message}`, plain text (HTML не показується).
+2. `src/utils/apiError.test.ts` — 20 unit-тестів на вбудованому `node:test` (без нових залежностей): 400/401/403/404/422/500, не-JSON, порожній body, malformed JSON, network error, unexpected exception, одноразове читання body, транзакції `parseApiResponse` (200/204/помилка).
+
+Змінено:
+- `src/features/auth/utils/authError.ts` — `AuthApiError`/`createAuthApiError` замінено на спільний `ApiError`; додано `translateAuthMessage`, `getAuthFieldErrors`, `getAuthFormErrors` (мапінг backend-полів на поля форм: `password` → `pass`/`pass1`).
+- Усі API-модулі (`authApi`, `cartApi`, `catalogApi`, `favouriteApi`, `petApi`) переведено на `parseApiResponse`; прибрано дублювання `if (!response.ok) throw new Error(...)` та повторні `response.json()`. Сигнатури функцій і контракти не змінені.
+- `LoginForm`/`RegistrationForm` — field errors з бекенду показуються під відповідними полями, загальна помилка (detail) — у формі (`role="alert"`); загальні помилки без полів, як і раніше, йдуть у toast (без дублювання).
+- `useCartMutations`, `useFavouriteMutations`, `useProfileMutations`, `useAuthMutations` — тексти помилок через `getApiErrorMessage` (без технічних деталей).
+- `ProductFilters.tsx` — прибрано невикористані імпорти (`useEffect`, catalogApi), які ламали `tsc -b`.
+- `package.json` — скрипт `test`: `node --test`.
+
+Перевірки: `npm test` (20/20 pass), `npx tsc -b` (exit 0), `npx eslint .` (exit 0, одне наявне попередження `no-console` у ProductFilters), `npm run build` (exit 0).
+Не змінено: логіку 401/refresh у `authFetch`, контракти `src/types/api/index.ts`, залежності (окрім скрипта `test`).

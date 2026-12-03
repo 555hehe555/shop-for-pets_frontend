@@ -36,4 +36,9 @@ export const styles: Record<string, SxProps<Theme>> = {
     color: theme.palette.accent.main,
     fontSize: "0.875rem",
   }),
+  formError: (theme) => ({
+    color: theme.palette.accent.main,
+    fontSize: "0.95rem",
+    textAlign: "center",
+  }),
 };

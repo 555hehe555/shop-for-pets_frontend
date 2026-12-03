@@ -10,14 +10,9 @@ import {
 } from "@mui/material";
 import type { FilterState } from "../../api";
 import { CaretUp, CaretDown } from "@phosphor-icons/react";
-import { useEffect, useId, useState } from "react";
+import { useId, useState } from "react";
 import { styles } from "./ProductFilters.styles";
 import type { Brand, Category, Species } from "@/types/api";
-import {
-  fetchBrands,
-  fetchCategories,
-  fetchSpecies,
-} from "../../api/catalogApi";
 import Button from "@/ui/Button/Button";
 import {
   useBrands,

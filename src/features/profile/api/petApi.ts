@@ -1,29 +1,21 @@
 import { BASE_URL } from "@/config/api";
 import { authFetch } from "@/features/auth/api/authFetch";
+import { parseApiResponse } from "@/utils/apiError";
 import type { PatchedPetRequest, Pet, PetRequest } from "@/types/api";
 
 export async function getPets(): Promise<Pet[]> {
   const response = await authFetch(`${BASE_URL}/pets/`);
 
-  if (!response.ok) {
-    throw new Error("error to get pets");
-  }
-
-  const data = await response.json();
-
-  return data;
+  return parseApiResponse<Pet[]>(
+    response,
+    "Не вдалося завантажити список тварин",
+  );
 }
 
 export async function getPetById(id: number): Promise<Pet> {
   const response = await authFetch(`${BASE_URL}/pets/${id}/`);
 
-  if (!response.ok) {
-    throw new Error(`error to get ${id} pet`);
-  }
-
-  const data = await response.json();
-
-  return data;
+  return parseApiResponse<Pet>(response, "Не вдалося завантажити дані тварини");
 }
 
 export async function createPet(inData: PetRequest): Promise<Pet> {
@@ -33,13 +25,7 @@ export async function createPet(inData: PetRequest): Promise<Pet> {
     body: JSON.stringify(inData),
   });
 
-  if (!response.ok) {
-    throw new Error("error to create pet");
-  }
-
-  const data = await response.json();
-
-  return data;
+  return parseApiResponse<Pet>(response, "Не вдалося додати тварину");
 }
 
 export async function updatePet(
@@ -52,13 +38,7 @@ export async function updatePet(
     body: JSON.stringify(inData),
   });
 
-  if (!response.ok) {
-    throw new Error("error to patch pet");
-  }
-
-  const data = await response.json();
-
-  return data;
+  return parseApiResponse<Pet>(response, "Не вдалося оновити дані тварини");
 }
 
 export async function deletePet(id: number): Promise<void> {
@@ -67,9 +47,5 @@ export async function deletePet(id: number): Promise<void> {
     headers: { "Content-Type": "application/json" },
   });
 
-  if (!response.ok) {
-    throw new Error("error to delete pet");
-  }
-
-  return;
+  await parseApiResponse<unknown>(response, "Не вдалося видалити тварину");
 }

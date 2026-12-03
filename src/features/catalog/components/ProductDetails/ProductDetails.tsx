@@ -7,6 +7,7 @@ import { useState } from "react";
 import { ProductPrice } from "../ProductPrice/ProductPrice";
 import { FavouriteButton } from "@/features/favourite/components/FavouriteButton/FavouriteButton";
 import type { Cart } from "@/types/api";
+import InfoState from "@/components/InfoState/InfoState";
 
 interface ProductDetailsProps {
   id: number;
@@ -14,7 +15,13 @@ interface ProductDetailsProps {
 }
 
 export function ProductDetails({ id, onAddToCartItem }: ProductDetailsProps) {
-  const { data: product, isLoading, isError } = useProductById(id);
+  const {
+    data: product,
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useProductById(id);
 
   const [activeStep, setActiveStep] = useState(0);
   const [slideDirection, setSlideDirection] = useState<"left" | "right">(
@@ -24,10 +31,14 @@ export function ProductDetails({ id, onAddToCartItem }: ProductDetailsProps) {
   if (isError) {
     return (
       <Box sx={styles.container}>
-        <Typography component="h1" variant="h2">
-          Деталі товару
-        </Typography>
-        <p>Не вдалося завантажити товар. Спробуйте пізніше.</p>
+        <InfoState
+          title="Помилка завантаження товару"
+          message="Не вдалося завантажити товар. Спробуйте пізніше."
+          situation="error"
+          titleComponent="h1"
+          error={error}
+          onRetry={() => void refetch()}
+        />
       </Box>
     );
   }

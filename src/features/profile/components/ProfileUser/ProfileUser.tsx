@@ -45,7 +45,7 @@ export function ProfileUser() {
 
   const { logoutUser, isAuthenticated } = useAuth();
 
-  const { mutateAsync: updateUser } = useUpdateUser();
+  const { mutateAsync: updateUser, isPending } = useUpdateUser();
 
   const { data: favouriteItems } = useFavouriteItems(isAuthenticated);
 
@@ -194,6 +194,7 @@ export function ProfileUser() {
                 size="sm"
                 className="editButton"
                 onClick={handleSave}
+                disabled={isPending}
               >
                 Зберегти
               </Button>
